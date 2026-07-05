@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Skill Gap Analyzer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container auth-container">
+    <header>
+        <h1>🎯 Skill Gap Analyzer</h1>
+        <p class="subtitle">Log in to analyze your skills and track your progress</p>
+    </header>
+
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+    <div th:if="${param.registered}" class="alert-success">Account created! Please log in.</div>
+    <div th:if="${param.loggedOut}" class="alert-success">You have been logged out.</div>
+
+    <form action="/login" method="post">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="you@example.com">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn-primary">Log In</button>
+    </form>
+
+    <p class="auth-switch">
+        Don't have an account? <a href="/register">Create one</a>
+    </p>
+</div>
+</body>
+</html>

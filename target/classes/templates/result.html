@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Skill Gap Result | Skill Gap Analyzer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <span>👋 <span th:text="${userName}"></span></span>
+        <span>
+            <a href="/history">My History</a> · <a href="/logout">Logout</a>
+        </span>
+    </div>
+
+    <header>
+        <h1>📊 Your Skill Gap Report</h1>
+        <p class="subtitle">
+            <span th:text="${result.roleName}"></span>
+            <span class="badge" th:text="${result.branch}"></span>
+        </p>
+    </header>
+
+    <div class="score-cards">
+        <div class="score-card match">
+            <div class="score-value" th:text="${result.matchPercentage} + '%'"></div>
+            <div class="score-label">Skills You Already Have</div>
+        </div>
+        <div class="score-card gap">
+            <div class="score-value" th:text="${result.gapPercentage} + '%'"></div>
+            <div class="score-label">Skill Gap Remaining</div>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" th:style="'width: ' + ${result.matchPercentage} + '%'"></div>
+    </div>
+
+    <div class="skills-section" th:if="${not #lists.isEmpty(result.matchedSkills)}">
+        <h2>✅ Skills You Already Have</h2>
+        <div class="chip-list">
+            <span class="chip chip-green" th:each="s : ${result.matchedSkills}" th:text="${s}"></span>
+        </div>
+    </div>
+
+    <div class="skills-section" th:if="${not #lists.isEmpty(result.missingSkills)}">
+        <h2>❌ Skills You Need to Learn</h2>
+        <div class="course-list">
+            <div class="course-card" th:each="course : ${result.courseSuggestions}">
+                <div class="course-skill" th:text="${course.skill}"></div>
+                <div class="course-links">
+                    <a th:href="${course.youtubeLink}" target="_blank" class="link-btn">▶ YouTube</a>
+                    <a th:href="${course.courseraLink}" target="_blank" class="link-btn">🎓 Coursera</a>
+                    <a th:href="${course.w3schoolsLink}" target="_blank" class="link-btn">📘 Free Resources</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="skills-section" th:if="${#lists.isEmpty(result.missingSkills)}">
+        <p class="all-good">🎉 Great job! You already have all the required skills for this role.</p>
+    </div>
+
+    <a href="/" class="btn-secondary">🔄 Try Another Role</a>
+</div>
+</body>
+</html>

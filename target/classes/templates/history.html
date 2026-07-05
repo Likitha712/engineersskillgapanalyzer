@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My History | Skill Gap Analyzer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <span>👋 <span th:text="${userName}"></span></span>
+        <span>
+            <a href="/">New Analysis</a> · <a href="/logout">Logout</a>
+        </span>
+    </div>
+
+    <header>
+        <h1>📁 My Analysis History</h1>
+        <p class="subtitle">Every report you've run, most recent first — past reports are never changed by new ones</p>
+    </header>
+
+    <div th:if="${#lists.isEmpty(pastAnalyses)}" class="all-good" style="background:#eef2ff; color:#3730a3;">
+        You haven't run any analysis yet. <a href="/">Run your first one</a>.
+    </div>
+
+    <div class="history-list" th:if="${not #lists.isEmpty(pastAnalyses)}">
+        <div class="history-card" th:each="a : ${pastAnalyses}">
+            <div class="history-top">
+                <div>
+                    <strong th:text="${a.roleName}"></strong>
+                    <span class="badge" th:text="${a.branch}"></span>
+                </div>
+                <div class="history-date"
+                     th:text="${#temporals.format(a.analyzedAt, 'dd MMM yyyy, hh:mm a')}"></div>
+            </div>
+
+            <div class="history-scores">
+                <span class="chip chip-green" th:text="'Matched: ' + ${a.matchPercentage} + '%'"></span>
+                <span class="chip chip-red" th:text="'Gap: ' + ${a.gapPercentage} + '%'"></span>
+            </div>
+
+            <div class="history-detail" th:if="${a.missingSkills != null and a.missingSkills != ''}">
+                <small><strong>Still need:</strong> <span th:text="${a.missingSkills}"></span></small>
+            </div>
+        </div>
+    </div>
+
+    <a href="/" class="btn-secondary">🔄 Run a New Analysis</a>
+</div>
+</body>
+</html>

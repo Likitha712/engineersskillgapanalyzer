@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Skill Gap Analyzer | Engineering Students</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <span>👋 <span th:text="${userName}"></span></span>
+        <span>
+            <a href="/history">My History</a> · <a href="/logout">Logout</a>
+        </span>
+    </div>
+
+    <header>
+        <h1>🎯 Skill Gap Analyzer</h1>
+        <p class="subtitle">For Engineering Students — find out what you need to learn for your dream role</p>
+    </header>
+
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+
+    <!-- Trending role preview: most searched role across all users -->
+    <div class="trending-card" th:if="${trendingRole != null}">
+        <div class="trending-label">🔥 Most Searched Role (all users)</div>
+        <div class="trending-main">
+            <strong th:text="${trendingRole.roleName}"></strong>
+            <span class="badge" th:text="${trendingRole.branch}"></span>
+            <span class="trending-count" th:text="${trendingRole.searchCount} + ' searches'"></span>
+        </div>
+        <div class="trending-skills" th:if="${trendingRole.requiredSkills != null}">
+            <small><strong>Core skills:</strong> <span th:text="${trendingRole.requiredSkills}"></span></small>
+        </div>
+    </div>
+
+    <!-- Quick peek at this user's own recent history -->
+    <div class="recent-preview" th:if="${recentHistoryCount != null and recentHistoryCount > 0}">
+        <div class="recent-preview-header">
+            <span>🕑 Your Recent Analyses</span>
+            <a href="/history">View all (<span th:text="${recentHistoryCount}"></span>) →</a>
+        </div>
+        <div class="recent-chip-row">
+            <span class="chip chip-blue" th:each="h : ${recentHistoryPreview}"
+                  th:text="${h.roleName} + ' (' + ${h.matchPercentage} + '% match)'"></span>
+        </div>
+    </div>
+
+    <form action="/analyze" method="post" id="analyzeForm">
+        <div class="form-group">
+            <label for="branch">1. Select your Branch</label>
+            <select id="branch" name="branch" required>
+                <option value="" disabled selected>-- Choose Branch --</option>
+                <option th:each="b : ${branches}" th:value="${b}" th:text="${b}"></option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="roleName">2. Select your Interested Role</label>
+            <select id="roleName" name="roleName" required disabled>
+                <option value="" disabled selected>-- Select Branch First --</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="skills">3. Enter your Current Skills (comma separated)</label>
+            <textarea id="skills" name="skills" rows="4"
+                      placeholder="e.g. Java, HTML, CSS, Excel"></textarea>
+            <small>Leave blank if you're starting from scratch — we'll show the full skill list you need.</small>
+        </div>
+
+        <button type="submit" class="btn-primary">Analyze Skill Gap</button>
+    </form>
+</div>
+
+<script>
+    const branchSelect = document.getElementById('branch');
+    const roleSelect = document.getElementById('roleName');
+
+    branchSelect.addEventListener('change', async () => {
+        const branch = branchSelect.value;
+        roleSelect.innerHTML = '<option value="" disabled selected>Loading roles...</option>';
+        roleSelect.disabled = true;
+
+        try {
+            const res = await fetch('/api/roles?branch=' + encodeURIComponent(branch));
+            const roles = await res.json();
+
+            roleSelect.innerHTML = '<option value="" disabled selected>-- Choose Role --</option>';
+            roles.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.roleName;
+                opt.textContent = r.roleName;
+                roleSelect.appendChild(opt);
+            });
+            roleSelect.disabled = false;
+        } catch (err) {
+            roleSelect.innerHTML = '<option value="" disabled selected>Failed to load roles</option>';
+        }
+    });
+</script>
+</body>
+</html>
